@@ -1,0 +1,21 @@
+streamlit==1.36.0
+python-dotenv==1.0.1
+
+# LangChain core + community components
+langchain==0.2.10
+langchain-community==0.2.9
+
+# Google Generative AI integration for LangChain
+langchain-google-genai
+google-generativeai==0.7.2
+
+# Vector store and PDF parsing
+faiss-cpu==1.8.0
+pypdf==4.2.0
+
+# Flask web app
+Flask==3.0.3
+
+# Optional vector store fallback
+chromadb==0.5.3
+

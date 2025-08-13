@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PDF RAG Chatbot</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+      .container { max-width: 920px; margin: 0 auto; padding: 24px; }
+      .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 20px; }
+      .row { display: flex; gap: 16px; }
+      .row > * { flex: 1; }
+      input, button, textarea { width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid #374151; background: #0b1220; color: #e2e8f0; }
+      button { background: #2563eb; border: none; cursor: pointer; }
+      button:hover { background: #1d4ed8; }
+      .sources { font-size: 12px; color: #93c5fd; margin-top: 12px; }
+      .muted { color: #94a3b8; }
+      .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #0b1220; border: 1px solid #1f2937; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>📄 PDF RAG Chatbot</h2>
+      <p class="muted">Ask questions grounded in your PDF: <span class="chip">{{ pdf_path if pdf_present else 'Missing PDF' }}</span></p>
+
+      {% if not pdf_present %}
+      <div class="card" style="border-color:#ef4444;">
+        <strong>PDF not found.</strong> Place your PDF at <code>Source/fundamentals-of-deep-learning.pdf</code> and reload.
+      </div>
+      {% endif %}
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="row">
+          <input id="query" type="text" placeholder="Ask a question about the PDF..." />
+          <button id="ask">Ask</button>
+        </div>
+        <div id="answer" style="margin-top: 16px; white-space: pre-wrap;"></div>
+        <div id="sources" class="sources"></div>
+      </div>
+    </div>
+
+    <script>
+      const askBtn = document.getElementById('ask');
+      const queryInput = document.getElementById('query');
+      const answerDiv = document.getElementById('answer');
+      const sourcesDiv = document.getElementById('sources');
+
+      async function ask() {
+        const query = queryInput.value.trim();
+        if (!query) return;
+        answerDiv.textContent = 'Thinking...';
+        sourcesDiv.textContent = '';
+        try {
+          const res = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Request failed');
+          answerDiv.textContent = data.answer || '';
+          if (Array.isArray(data.sources)) {
+            sourcesDiv.innerHTML = data.sources.map(s => `Source: ${s.source} | Page: ${s.page}`).join('<br/>');
+          }
+        } catch (err) {
+          answerDiv.textContent = 'Error: ' + err.message;
+        }
+      }
+
+      askBtn.addEventListener('click', ask);
+      queryInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
+    </script>
+  </body>
+  </html>
+
